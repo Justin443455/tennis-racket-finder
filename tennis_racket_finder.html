@@ -1,0 +1,198 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--accent:#2A6E3F;--accent-light:#E8F5EE;--accent-mid:#4CAF72;--court:#C8A96E;--court-light:#F7F0E3}
+body{font-family:'DM Sans',sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:1.5rem 0}
+.hero{text-align:center;padding:2.5rem 1rem 2rem;background:var(--accent-light);border-radius:16px;margin-bottom:1.5rem;border:0.5px solid #B8DEC8;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;border-radius:50%;background:#B8DEC8;opacity:0.3}
+.hero::after{content:'';position:absolute;bottom:-30px;left:-30px;width:100px;height:100px;border-radius:50%;background:#4CAF72;opacity:0.15}
+.hero h1{font-family:'DM Serif Display',serif;font-size:28px;font-weight:400;color:#1A3D27;margin-bottom:6px;position:relative}
+.hero p{font-size:14px;color:#3B6B50;position:relative}
+.progress{display:flex;gap:6px;justify-content:center;margin-bottom:1.5rem}
+.dot{width:8px;height:8px;border-radius:50%;background:#D3D1C7;transition:background .3s}
+.dot.active{background:var(--accent)}
+.dot.done{background:var(--accent-mid)}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:16px;padding:1.5rem}
+.q-title{font-family:'DM Serif Display',serif;font-size:20px;color:var(--color-text-primary);margin-bottom:4px}
+.q-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:1.25rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts.three{grid-template-columns:1fr 1fr 1fr}
+.opt{border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:1rem;cursor:pointer;transition:all .2s;text-align:left;background:var(--color-background-primary)}
+.opt:hover{border-color:#4CAF72;background:var(--accent-light)}
+.opt.selected{border:2px solid var(--accent);background:var(--accent-light)}
+.opt-icon{font-size:22px;margin-bottom:6px;display:block}
+.opt-label{font-size:14px;font-weight:500;color:var(--color-text-primary);display:block}
+.opt-desc{font-size:12px;color:var(--color-text-secondary);margin-top:2px;display:block}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.25rem}
+.btn{padding:10px 20px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary);transition:all .2s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:#1E5530}
+.btn:disabled{opacity:0.3;cursor:default}
+.results{display:none}
+.rec-badge{display:inline-block;background:var(--accent);color:#fff;font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:10px;font-weight:500}
+.rackets{display:flex;flex-direction:column;gap:12px}
+.racket{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:14px;padding:1.25rem;display:flex;gap:16px;align-items:flex-start}
+.racket.top{border:2px solid var(--accent)}
+.racket-icon{width:48px;height:48px;border-radius:10px;background:var(--accent-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:24px}
+.racket-body{flex:1}
+.racket-name{font-weight:500;font-size:15px;color:var(--color-text-primary)}
+.racket-brand{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px}
+.racket-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:11px;padding:3px 9px;border-radius:20px;background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary)}
+.tag.green{background:#EAF3DE;color:#3B6D11;border-color:#C0DD97}
+.match{font-size:13px;font-weight:500;color:var(--accent);margin-top:4px}
+.why{font-size:12px;color:var(--color-text-secondary);margin-top:4px;line-height:1.5}
+.restart{text-align:center;margin-top:1.25rem}
+.spec-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.spec{font-size:11px;color:#3B6B50;background:#E8F5EE;border-radius:6px;padding:2px 8px;border:0.5px solid #B8DEC8}
+</style>
+<div class="wrap">
+  <div class="hero">
+    <h1>Find Your Perfect Racket</h1>
+    <p>Answer a few questions and we'll match you to your ideal frame</p>
+  </div>
+  <div class="progress" id="progress"></div>
+  <div class="card" id="quiz-card">
+    <div class="q-title" id="q-title"></div>
+    <div class="q-sub" id="q-sub"></div>
+    <div class="opts" id="opts"></div>
+    <div class="nav">
+      <button class="btn" id="back-btn" onclick="goBack()">← Back</button>
+      <button class="btn primary" id="next-btn" onclick="goNext()" disabled>Next →</button>
+    </div>
+  </div>
+  <div class="results" id="results"></div>
+</div>
+<script>
+const questions=[
+  {id:'level',title:'What is your playing level?',sub:'Be honest — it helps us find the right power and control balance',opts:[
+    {v:'beginner',icon:'🌱',l:'Beginner',d:'Just starting out'},
+    {v:'intermediate',icon:'🎾',l:'Intermediate',d:'1–3 years playing'},
+    {v:'advanced',icon:'⚡',l:'Advanced',d:'Competitive club player'},
+    {v:'pro',icon:'🏆',l:'Pro / Elite',d:'Tournament level'}
+  ]},
+  {id:'style',title:'How would you describe your play style?',sub:'This determines the ideal balance between power and control',opts:[
+    {v:'baseline',icon:'💪',l:'Baseline Grinder',d:'Heavy groundstrokes, stay back'},
+    {v:'allaround',icon:'🔄',l:'All-Court',d:'Versatile, mix of everything'},
+    {v:'serve',icon:'🚀',l:'Serve & Volley',d:'Aggressive net approaches'},
+    {v:'control',icon:'🎯',l:'Touch & Control',d:'Precision over power'}
+  ]},
+  {id:'strength',title:'How strong is your swing?',sub:'Helps us find the right weight and head size',opts:[
+    {v:'light',icon:'🪶',l:'Light Swing',d:'Shorter, compact strokes'},
+    {v:'medium',icon:'⚖️',l:'Medium Swing',d:'Moderate pace and spin'},
+    {v:'heavy',icon:'🔨',l:'Heavy Swing',d:'Big, fast swings'},
+  ],three:true},
+  {id:'arm',title:'Do you have any arm concerns?',sub:'Arm-friendly rackets can reduce vibration and shock',opts:[
+    {v:'none',icon:'💪',l:'No Issues',d:'My arm is healthy'},
+    {v:'elbow',icon:'🦾',l:'Tennis Elbow',d:'Lateral epicondylitis'},
+    {v:'wrist',icon:'✋',l:'Wrist Pain',d:'Wrist or forearm pain'},
+    {v:'shoulder',icon:'🙆',l:'Shoulder',d:'Shoulder discomfort'}
+  ]},
+  {id:'priority',title:'What matters most to you?',sub:'Pick your single top priority',opts:[
+    {v:'power',icon:'💥',l:'Raw Power',d:'Hit harder with less effort'},
+    {v:'spin',icon:'🌀',l:'Topspin',d:'Heavy spin for high bounces'},
+    {v:'control',icon:'🎯',l:'Control',d:'Precision placement'},
+    {v:'comfort',icon:'😌',l:'Comfort',d:'Easy on the arm'}
+  ]}
+];
+
+let current=0,answers={},selected=null;
+
+const racketDB=[
+  {name:'Babolat Pure Aero',brand:'Babolat',icon:'🟡',tags:['Topspin','Lightweight','Open String Pattern'],match:{style:['baseline'],priority:['spin','power'],level:['intermediate','advanced']},why:'The go-to for topspin lovers — Aerodyne frame generates massive RPMs, Nadal\'s weapon of choice.',specs:['300g','100 in²','16×19 pattern']},
+  {name:'Wilson Blade 98',brand:'Wilson',icon:'⬛',tags:['Control','All-Court','Tour Favorite'],match:{style:['control','allaround'],priority:['control','spin'],level:['advanced','pro']},why:'Outstanding feel and control at the net and baseline. Favored by Gauff and Halep.',specs:['304g','98 in²','18×20 pattern']},
+  {name:'Head Speed MP',brand:'Head',icon:'🔵',tags:['All-Court','Comfortable','Versatile'],match:{style:['allaround','serve'],priority:['control','comfort'],level:['intermediate','advanced']},why:'Balanced power and comfort with a clean flex — Djokovic and Zverev use variants of this frame.',specs:['295g','100 in²','16×19 pattern']},
+  {name:'Babolat Pure Drive',brand:'Babolat',icon:'🔵',tags:['Power','Beginner Friendly','Easy Launch'],match:{style:['baseline','allaround'],priority:['power','spin'],level:['beginner','intermediate'],strength:['light','medium']},why:'One of the best-selling rackets of all time. Forgiving, powerful, and great for developing players.',specs:['300g','100 in²','16×19 pattern']},
+  {name:'Wilson Ultra 100',brand:'Wilson',icon:'🟣',tags:['Arm Friendly','Lightweight','Comfort'],match:{priority:['comfort','power'],arm:['elbow','wrist','shoulder'],level:['beginner','intermediate']},why:'Carbon fiber construction absorbs vibration. Specifically designed for players with arm sensitivities.',specs:['276g','100 in²','16×19 pattern']},
+  {name:'Yonex EZone 98',brand:'Yonex',icon:'🔴',tags:['Comfort','Spin','Oval Shape'],match:{arm:['elbow','wrist'],priority:['comfort','spin'],level:['intermediate','advanced']},why:'Isometric head shape enlarges the sweet spot, and the isoflex shaft reduces vibration significantly.',specs:['305g','98 in²','16×19 pattern']},
+  {name:'Prince Textreme Tour 100',brand:'Prince',icon:'⬜',tags:['Control','Feel','Modern Player'],match:{style:['control','serve'],priority:['control'],level:['advanced','pro'],strength:['heavy']},why:'Textreme technology creates a stiff yet dampened feel, great for big-hitting control players.',specs:['310g','100 in²','16×19 pattern']},
+  {name:'Head Ti S6',brand:'Head',icon:'🟢',tags:['Super Lightweight','Beginner','Long Body'],match:{level:['beginner'],strength:['light'],priority:['power','comfort']},why:'At 232g, this extra-light frame is perfect for seniors and beginners who need power without effort.',specs:['232g','115 in²','16×19 pattern']},
+];
+
+function score(r){
+  let s=0;
+  if(r.match.level&&r.match.level.includes(answers.level))s+=3;
+  if(r.match.style&&r.match.style.includes(answers.style))s+=2;
+  if(r.match.priority&&r.match.priority.includes(answers.priority))s+=3;
+  if(r.match.arm&&r.match.arm.includes(answers.arm))s+=2;
+  if(r.match.strength&&r.match.strength.includes(answers.strength))s+=1;
+  return s;
+}
+
+function renderQuestion(){
+  const q=questions[current];
+  document.getElementById('q-title').textContent=q.title;
+  document.getElementById('q-sub').textContent=q.sub;
+  const o=document.getElementById('opts');
+  o.className='opts'+(q.three?' three':'');
+  o.innerHTML='';
+  selected=answers[q.id]||null;
+  q.opts.forEach(opt=>{
+    const d=document.createElement('button');
+    d.className='opt'+(selected===opt.v?' selected':'');
+    d.innerHTML=`<span class="opt-icon">${opt.icon}</span><span class="opt-label">${opt.l}</span><span class="opt-desc">${opt.d}</span>`;
+    d.onclick=()=>{selected=opt.v;document.querySelectorAll('.opt').forEach(x=>x.classList.remove('selected'));d.classList.add('selected');document.getElementById('next-btn').disabled=false};
+    o.appendChild(d);
+  });
+  document.getElementById('next-btn').disabled=!selected;
+  document.getElementById('back-btn').disabled=current===0;
+  renderProgress();
+  const nb=document.getElementById('next-btn');
+  nb.textContent=current===questions.length-1?'See My Rackets 🎾':'Next →';
+}
+
+function renderProgress(){
+  const p=document.getElementById('progress');
+  p.innerHTML='';
+  questions.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(i<current?'done':i===current?' active':'');
+    p.appendChild(d);
+  });
+}
+
+function goNext(){
+  if(!selected)return;
+  answers[questions[current].id]=selected;
+  if(current<questions.length-1){current++;selected=null;renderQuestion();}
+  else showResults();
+}
+
+function goBack(){
+  if(current>0){current--;selected=answers[questions[current].id]||null;renderQuestion();}
+}
+
+function showResults(){
+  document.getElementById('quiz-card').style.display='none';
+  document.getElementById('progress').style.display='none';
+  const scored=racketDB.map(r=>({...r,score:score(r)})).sort((a,b)=>b.score-a.score).slice(0,3);
+  const r=document.getElementById('results');
+  r.style.display='block';
+  r.innerHTML=`<div class="card"><div class="q-title" style="margin-bottom:4px">Your Top Matches</div><div class="q-sub" style="margin-bottom:1.25rem">Based on your playing profile</div><div class="rackets">${scored.map((rc,i)=>`
+    <div class="racket${i===0?' top':''}">
+      <div class="racket-icon">${rc.icon}</div>
+      <div class="racket-body">
+        ${i===0?'<span class="rec-badge">Best Match</span><br>':''}
+        <div class="racket-name">${rc.name}</div>
+        <div class="racket-brand">${rc.brand}</div>
+        <div class="why">${rc.why}</div>
+        <div class="spec-row">${rc.specs.map(s=>`<span class="spec">${s}</span>`).join('')}</div>
+        <div class="racket-tags">${rc.tags.map(t=>`<span class="tag${i===0?' green':''}">${t}</span>`).join('')}</div>
+      </div>
+    </div>`).join('')}</div></div>
+  <div class="restart"><button class="btn" onclick="restart()">← Start Over</button>&nbsp;&nbsp;<button class="btn primary" onclick="sendPrompt('Tell me more about the ${scored[0].name} tennis racket')">Tell me more about #1 ↗</button></div>`;
+}
+
+function restart(){
+  current=0;answers={};selected=null;
+  document.getElementById('quiz-card').style.display='block';
+  document.getElementById('progress').style.display='flex';
+  document.getElementById('results').style.display='none';
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
